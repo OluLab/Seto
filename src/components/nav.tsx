@@ -3,6 +3,7 @@
 import { CalendarDays, CircleCheck, House, PiggyBank, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Logo } from "./logo";
 
 const ITEMS = [
@@ -12,13 +13,30 @@ const ITEMS = [
   { href: "/money", label: "Money", icon: PiggyBank },
 ];
 
-function useIsActive() {
-  const pathname = usePathname();
-  return (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+type IsActive = (href: string) => boolean;
+const nothingActive: IsActive = () => false;
+
+/**
+ * Some addresses, like one goal's page, are only known when you visit. Until then the
+ * same navigation shows with nothing highlighted, so the layout doesn't jump.
+ */
+function WithActive({ view: View }: { view: React.ComponentType<{ isActive: IsActive }> }) {
+  return (
+    <Suspense fallback={<View isActive={nothingActive} />}>
+      <Active view={View} />
+    </Suspense>
+  );
 }
 
-export function Sidebar() {
-  const isActive = useIsActive();
+function Active({ view: View }: { view: React.ComponentType<{ isActive: IsActive }> }) {
+  const pathname = usePathname();
+  return <View isActive={(href) => (href === "/" ? pathname === "/" : pathname.startsWith(href))} />;
+}
+
+export const Sidebar = () => <WithActive view={SidebarView} />;
+export const BottomNav = () => <WithActive view={BottomNavView} />;
+
+function SidebarView({ isActive }: { isActive: IsActive }) {
   const row = (href: string) =>
     `flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors ${
       isActive(href) ? "bg-tint text-ink" : "text-muted hover:bg-tint/60 hover:text-ink"
@@ -61,8 +79,7 @@ export function MobileHeader() {
   );
 }
 
-export function BottomNav() {
-  const isActive = useIsActive();
+function BottomNavView({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Main"
