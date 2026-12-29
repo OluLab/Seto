@@ -12,16 +12,21 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:start": "supabase start",
-    "db:stop": "supabase stop"
+    "db:stop": "supabase stop",
+    "test:db": "vitest run --config vitest.db.config.mts",
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "ical.js": "^2.2.1",
+    "ipaddr.js": "^2.5.0",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "temporal-polyfill": "^1.0.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -34,6 +39,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "pg": "^8.23.1",
+    "selfsigned": "^5.5.0",
     "sharp": "^0.35.6",
     "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
