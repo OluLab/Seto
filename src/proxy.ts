@@ -45,6 +45,7 @@ export async function proxy(request: NextRequest) {
   }
 }
 
+// feed/ is left out because calendar apps have no session. Its own secret protects it.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|manifest.webmanifest|.*\\.(?:png|ico|svg)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|manifest.webmanifest|feed/|.*\\.(?:png|ico|svg)$).*)"],
 };

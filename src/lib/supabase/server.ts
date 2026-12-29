@@ -41,6 +41,12 @@ export function createEmailLinkClient() {
   });
 }
 
+/** Not logged in as anyone. The calendar feed uses it, and it can only call feed_items(). */
+export function createAnonClient() {
+  const { url, key } = supabaseEnv();
+  return createPlainClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /**
  * The logged-in user, or a redirect to login. Every private page and action calls
  * this itself rather than relying on proxy.ts alone. getClaims checks the token's

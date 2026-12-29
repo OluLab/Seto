@@ -139,8 +139,10 @@ function readCalendar(calendar: ICAL.Component, from: string, to: string, out: L
   }
 
   function add(event: ICAL.Component, start: Moment, ms: number) {
-    const text = (name: string) => String(event.getFirstPropertyValue(name) ?? "").trim();
-    const details = { title: text("summary").slice(0, 300) || "Untitled", location: text("location").slice(0, 300) };
+    // The database rejects null characters and emoji cut in half.
+    const text = (name: string) =>
+      String(event.getFirstPropertyValue(name) ?? "").replaceAll("\0", "").trim().slice(0, 300).toWellFormed();
+    const details = { title: text("summary") || "Untitled", location: text("location") };
     let row: LinkedEvent;
     if (start.allDay) {
       const date = start.wall.slice(0, 10);
