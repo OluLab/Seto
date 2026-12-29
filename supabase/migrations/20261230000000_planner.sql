@@ -246,7 +246,8 @@ begin
   ) then
     update public.tasks
       set completed_at = null,
-          due_date = case when repeat = 'none' then due_date else v.occurrence_date end
+          due_date = case when repeat = 'none' then due_date
+                          else coalesce(v.occurrence_date, due_date) end
       where id = v.task_id;
   end if;
   delete from public.task_completions where id = p_completion;

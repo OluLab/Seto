@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../../src/lib/database.types";
 
 const MAIL = "http://127.0.0.1:54324/api/v1";
 export const PASSWORD = "correct-horse-battery";
@@ -41,4 +43,26 @@ export async function signUpAndLogIn(page: Page) {
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
   return email;
+}
+
+/** Talks to the local database as this user, to set up things the app fetches from outside. */
+export async function database(email: string) {
+  const client = createClient<Database>(process.env.TEST_SUPABASE_URL!, process.env.TEST_SUPABASE_KEY!, { auth: { persistSession: false } });
+  const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
+  if (error) throw error;
+  return client;
+}
+
+export async function noSidewaysScroll(page: Page) {
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+}
+
+export async function addTask(page: Page, title: string, more?: () => Promise<void>) {
+  await page.getByRole("button", { name: "Add task" }).click();
+  const dialog = page.getByRole("dialog", { name: "New task" });
+  await dialog.getByLabel("Title").fill(title);
+  await more?.();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
 }

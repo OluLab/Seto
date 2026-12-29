@@ -1,10 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { signUpAndLogIn } from "./helpers";
-
-async function noSidewaysScroll(page: Page) {
-  const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(extra).toBeLessThanOrEqual(0);
-}
+import { expect, test } from "@playwright/test";
+import { noSidewaysScroll, signUpAndLogIn } from "./helpers";
 
 test("every screen fits, with the right navigation", async ({ page, isMobile }, info) => {
   for (const path of ["/login", "/signup", "/forgot-password"]) {

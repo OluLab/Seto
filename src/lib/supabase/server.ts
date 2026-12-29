@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
+import type { Database } from "@/lib/database.types";
 import { supabaseEnv } from "@/lib/env";
 
 /** Acts as the logged-in user, so Row Level Security applies to every query. */
@@ -12,7 +13,7 @@ export async function createClient() {
   await connection(); // Personal data: wait for a real visit, never prepare it ahead.
   const cookieStore = await cookies();
   const { url, key } = supabaseEnv();
-  return createServerClient(url, key, {
+  return createServerClient<Database>(url, key, {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
@@ -35,7 +36,7 @@ export async function createClient() {
  */
 export function createEmailLinkClient() {
   const { url, key } = supabaseEnv();
-  return createPlainClient(url, key, {
+  return createPlainClient<Database>(url, key, {
     auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
   });
 }
@@ -51,3 +52,10 @@ export const requireUser = cache(async () => {
   if (!data?.claims) redirect("/login");
   return { id: data.claims.sub, email: data.claims.email ?? "" };
 });
+
+/** The data, or an error the error screen can catch. Never a silent empty list. */
+export async function must<R extends { data: unknown; error: { message: string } | null }>(query: PromiseLike<R>) {
+  const { data, error } = await query;
+  if (error) throw new Error(`Database: ${error.message}`);
+  return data as NonNullable<R["data"]>;
+}

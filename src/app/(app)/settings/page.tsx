@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { logOut } from "@/app/(auth)/actions";
+import { Loading } from "@/components/loading";
+import { Categories } from "@/components/settings/categories";
 import { ThemePicker } from "@/components/theme-picker";
-import { requireUser } from "@/lib/supabase/server";
+import { createClient, must, requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Settings" };
 
 async function Email() {
   const user = await requireUser();
   return <span className="break-all">{user.email}</span>;
+}
+
+async function CategoryList() {
+  await requireUser();
+  const supabase = await createClient();
+  return <Categories categories={await must(supabase.from("categories").select("id, name, colour").order("name"))} />;
 }
 
 export default function SettingsPage() {
@@ -35,6 +43,12 @@ export default function SettingsPage() {
           </form>
         </section>
       </div>
+      <section className="mt-8">
+        <h2 className="text-xl">Task categories</h2>
+        <Suspense fallback={<Loading rows={1} />}>
+          <CategoryList />
+        </Suspense>
+      </section>
     </>
   );
 }
