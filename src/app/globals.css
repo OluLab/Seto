@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* light-dark(a, b) picks a or b from the current color-scheme. The scheme follows
+   the device unless Settings has put data-theme on <html>. */
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f6f7ff, #121130);
+  --surface: light-dark(#ffffff, #1d1b4f);
+  --tint: light-dark(#e9ebff, #2b2968);
+  --line: light-dark(#dcdff7, #36347a);
+  --ink: light-dark(#1d1b4f, #ffffff);
+  --muted: light-dark(#5b5986, #c3c8ff);
+  --action: light-dark(#1d1b4f, #c3c8ff);
+  --on-action: light-dark(#ffffff, #1d1b4f);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --logo-base: light-dark(#1d1b4f, #c3c8ff);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-danger: var(--danger);
+  --color-amber: #ffae1a;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
