@@ -2,6 +2,9 @@
 
 A personal planner for tasks, a calendar and savings goals. One account, on laptop and iPhone.
 
+**Live app:** https://seto-mauve.vercel.app (on iPhone, open it in Safari, then Share > Add to Home Screen).
+Every push to `main` updates it automatically.
+
 Built with Next.js, TypeScript, Tailwind and Supabase, and deployed on Vercel.
 
 - **Tasks:** due dates, priorities, categories and repeats, with Today, Upcoming, Overdue and Completed.
